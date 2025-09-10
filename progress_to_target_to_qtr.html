@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quarter Progress Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .progress-bar {
+            transition: width 0.5s ease-in-out;
+        }
+        .message-box {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: white;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+        }
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+        }
+        .loading-spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top: 4px solid #fff;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+    <div class="bg-white rounded-2xl shadow-xl p-8 max-w-lg w-full">
+        <h1 class="text-3xl font-bold text-gray-800 mb-2 text-center">Quarter Progress Calculator</h1>
+        <p class="text-gray-500 mb-6 text-center">
+            Set your quarter's start and end dates to see your progress.
+        </p>
+        <div class="space-y-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Start Date</label>
+                <div class="flex items-center justify-between space-x-2 mt-1 p-2 bg-gray-100 rounded-md">
+                    <button id="startPrevBtn" class="p-1 rounded-full text-gray-600 hover:bg-gray-200 transition-all">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd" />
+                        </svg>
+                    </button>
+                    <span id="startDateDisplay" class="font-medium text-gray-800 text-center flex-grow"></span>
+                    <button id="startNextBtn" class="p-1 rounded-full text-gray-600 hover:bg-gray-200 transition-all">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700">End Date</label>
+                <div class="flex items-center justify-between space-x-2 mt-1 p-2 bg-gray-100 rounded-md">
+                    <button id="endPrevBtn" class="p-1 rounded-full text-gray-600 hover:bg-gray-200 transition-all">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd" />
+                        </svg>
+                    </button>
+                    <span id="endDateDisplay" class="font-medium text-gray-800 text-center flex-grow"></span>
+                    <button id="endNextBtn" class="p-1 rounded-full text-gray-600 hover:bg-gray-200 transition-all">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <label for="targetInput" class="block text-sm font-medium text-gray-700">Target Value</label>
+                    <input type="number" id="targetInput" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" placeholder="e.g., 100">
+                </div>
+                <div>
+                    <label for="actualsInput" class="block text-sm font-medium text-gray-700">Actual Value</label>
+                    <input type="number" id="actualsInput" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" placeholder="e.g., 25">
+                </div>
+            </div>
+            <button id="calculateBtn" class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all">
+                Calculate Progress
+            </button>
+        </div>
+        
+        <div id="results" class="mt-8 hidden">
+            <div class="flex justify-between items-center mb-4">
+                <div class="flex-1 text-center">
+                    <p class="text-sm text-gray-500">Quarter Progress</p>
+                    <p id="quarterPercentageText" class="text-2xl font-semibold text-gray-800 mt-1"></p>
+                </div>
+                <div class="flex-1 text-center">
+                    <p class="text-sm text-gray-500">Target Progress</p>
+                    <p id="actualPercentageText" class="text-2xl font-semibold text-gray-800 mt-1"></p>
+                </div>
+            </div>
+            
+            <div class="w-full bg-gray-200 rounded-full h-2.5 mt-2">
+                <div id="progressBar" class="progress-bar bg-indigo-600 h-2.5 rounded-full" style="width: 0%;"></div>
+            </div>
+            <p id="daysRemainingText" class="text-lg text-gray-500 text-center mt-2"></p>
+        </div>
+
+        <!-- Custom Modal for Alerts -->
+        <div id="overlay" class="overlay"></div>
+        <div id="messageBox" class="message-box">
+            <h3 id="messageTitle" class="text-xl font-bold mb-2"></h3>
+            <p id="messageText" class="text-gray-700 mb-4"></p>
+            <button id="closeBtn" class="w-full py-2 px-4 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 transition-all">OK</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const startPrevBtn = document.getElementById('startPrevBtn');
+            const startNextBtn = document.getElementById('startNextBtn');
+            const startDateDisplay = document.getElementById('startDateDisplay');
+            const endPrevBtn = document.getElementById('endPrevBtn');
+            const endNextBtn = document.getElementById('endNextBtn');
+            const endDateDisplay = document.getElementById('endDateDisplay');
+            const calculateBtn = document.getElementById('calculateBtn');
+            const resultsDiv = document.getElementById('results');
+            const quarterPercentageText = document.getElementById('quarterPercentageText');
+            const actualPercentageText = document.getElementById('actualPercentageText');
+            const progressBar = document.getElementById('progressBar');
+            const daysRemainingText = document.getElementById('daysRemainingText');
+            const messageBox = document.getElementById('messageBox');
+            const overlay = document.getElementById('overlay');
+            const messageTitle = document.getElementById('messageTitle');
+            const messageText = document.getElementById('messageText');
+            const closeBtn = document.getElementById('closeBtn');
+
+            const targetInput = document.getElementById('targetInput');
+            const actualsInput = document.getElementById('actualsInput');
+
+            const showMessage = (title, message) => {
+                messageTitle.textContent = title;
+                messageText.textContent = message;
+                messageBox.style.display = 'block';
+                overlay.style.display = 'block';
+            };
+
+            const hideMessage = () => {
+                messageBox.style.display = 'none';
+                overlay.style.display = 'none';
+            };
+
+            closeBtn.addEventListener('click', hideMessage);
+            overlay.addEventListener('click', hideMessage);
+
+            let quarterPercentage = 0;
+            let actualPercentage = 0;
+            let daysRemaining = 0;
+            let startMonthIndex, startYear, endMonthIndex, endYear;
+
+            const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+            
+            const updateDisplay = () => {
+                const today = new Date();
+                startMonthIndex = today.getMonth();
+                startYear = today.getFullYear();
+                endMonthIndex = (today.getMonth() + 2) % 12;
+                endYear = today.getFullYear() + Math.floor((today.getMonth() + 2) / 12);
+                startDateDisplay.textContent = `${months[startMonthIndex]} ${startYear}`;
+                endDateDisplay.textContent = `${months[endMonthIndex]} ${endYear}`;
+            };
+            
+            updateDisplay();
+
+            const handleSlider = (direction, isStart) => {
+                if (isStart) {
+                    startMonthIndex += direction;
+                    if (startMonthIndex > 11) {
+                        startMonthIndex = 0;
+                        startYear++;
+                    } else if (startMonthIndex < 0) {
+                        startMonthIndex = 11;
+                        startYear--;
+                    }
+                    startDateDisplay.textContent = `${months[startMonthIndex]} ${startYear}`;
+                } else {
+                    endMonthIndex += direction;
+                    if (endMonthIndex > 11) {
+                        endMonthIndex = 0;
+                        endYear++;
+                    } else if (endMonthIndex < 0) {
+                        endMonthIndex = 11;
+                        endYear--;
+                    }
+                    endDateDisplay.textContent = `${months[endMonthIndex]} ${endYear}`;
+                }
+            };
+            
+            startPrevBtn.addEventListener('click', () => handleSlider(-1, true));
+            startNextBtn.addEventListener('click', () => handleSlider(1, true));
+            endPrevBtn.addEventListener('click', () => handleSlider(-1, false));
+            endNextBtn.addEventListener('click', () => handleSlider(1, false));
+
+            calculateBtn.addEventListener('click', () => {
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+
+                const startDate = new Date(startYear, startMonthIndex, 1);
+                const endDate = new Date(endYear, endMonthIndex + 1, 0);
+
+                if (startDate >= endDate) {
+                    showMessage('Invalid Dates', 'The end date must be after the start date.');
+                    return;
+                }
+
+                const totalDays = Math.ceil((endDate - startDate) / (1000 * 60 * 60 * 24)) + 1;
+                const daysPassed = (today >= startDate) ? Math.ceil((today - startDate) / (1000 * 60 * 60 * 24)) + 1 : 0;
+                
+                quarterPercentage = Math.min(100, Math.max(0, (daysPassed / totalDays) * 100));
+                
+                daysRemaining = (today < endDate) ? Math.max(0, totalDays - daysPassed) : 0;
+                
+                quarterPercentageText.textContent = `${quarterPercentage.toFixed(2)}%`;
+                progressBar.style.width = `${quarterPercentage}%`;
+                daysRemainingText.textContent = `${daysRemaining} days remaining`;
+
+                if (today < startDate) {
+                    quarterPercentageText.textContent = "0.00%";
+                    progressBar.style.width = "0%";
+                    daysRemainingText.textContent = `Period starts in ${Math.ceil((startDate - today) / (1000 * 60 * 60 * 24))} days`;
+                    daysRemaining = totalDays;
+                }
+                
+                if (today > endDate) {
+                    quarterPercentageText.textContent = "100.00%";
+                    progressBar.style.width = "100%";
+                    daysRemainingText.textContent = "Period has ended";
+                    daysRemaining = 0;
+                }
+
+                // New feature: Calculate and display actual progress
+                const targetValue = parseFloat(targetInput.value);
+                const actualsValue = parseFloat(actualsInput.value);
+
+                if (!isNaN(targetValue) && !isNaN(actualsValue) && targetValue > 0) {
+                    actualPercentage = Math.min(100, Math.max(0, (actualsValue / targetValue) * 100));
+                    actualPercentageText.textContent = `${actualPercentage.toFixed(2)}%`;
+                } else {
+                    actualPercentageText.textContent = 'N/A';
+                }
+
+                resultsDiv.classList.remove('hidden');
+            });
+        });
+    </script>
+</body>
+</html>
